@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario Interactivo - POO</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0052CC 0%, #FF4444 50%, #0052CC 100%);
+            background-size: 200% 200%;
+            animation: gradientShift 6s ease infinite;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 950px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 30px 90px rgba(0, 82, 204, 0.4), 0 30px 90px rgba(255, 68, 68, 0.2);
+            overflow: hidden;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0052CC 0%, #0066FF 100%);
+            color: white;
+            padding: 50px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 68, 68, 0.1);
+            border-radius: 50%;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .header h1 {
+            font-size: 40px;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+
+        .progress-section {
+            background: linear-gradient(135deg, #f0f4ff 0%, #fff5f5 100%);
+            padding: 25px 30px;
+            border-bottom: 3px solid #0052CC;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #e8eeff, #ffe8e8);
+            height: 12px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0, 82, 204, 0.15);
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #0052CC 0%, #FF4444 100%);
+            height: 100%;
+            transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 0 20px rgba(0, 82, 204, 0.6);
+        }
+
+        .progress-text {
+            text-align: center;
+            font-size: 14px;
+            color: #0052CC;
+            font-weight: 600;
+        }
+
+        .content {
+            padding: 40px;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .tema-title {
+            color: #0052CC;
+            font-size: 22px;
+            margin-bottom: 25px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #FF4444;
+            text-align: center;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 82, 204, 0.1);
+        }
+
+        .question-container {
+            margin-bottom: 30px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question-number {
+            color: #FF4444;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 14px;
+            display: inline-block;
+            background: #fff5f5;
+            padding: 5px 12px;
+            border-radius: 20px;
+            border-left: 4px solid #FF4444;
+        }
+
+        .question-text {
+            font-size: 18px;
+            margin-bottom: 25px;
+            color: #1a1a1a;
+            font-weight: 600;
+            line-height: 1.6;
+            padding: 20px;
+            background: linear-gradient(135deg, #f0f4ff 0%, #fff9f9 100%);
+            border-radius: 10px;
+            border-left: 5px solid #0052CC;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .option {
+            padding: 16px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            background: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+            pointer-events: none;
+        }
+
+        .option:hover::before {
+            left: 100%;
+        }
+
+        .option:hover {
+            border-color: #0052CC;
+            background: linear-gradient(135deg, #f0f4ff 0%, white 100%);
+            box-shadow: 0 8px 25px rgba(0, 82, 204, 0.2);
+            transform: translateX(5px);
+        }
+
+        .option input[type="radio"] {
+            margin-right: 12px;
+            cursor: pointer;
+            width: 20px;
+            height: 20px;
+            accent-color: #0052CC;
+        }
+
+        .option label {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            font-size: 15px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .option.correct {
+            border: 2px solid #4CAF50;
+            background: linear-gradient(135deg, #e8f5e9 0%, #f1f8f6 100%);
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.2);
+        }
+
+        .option.incorrect {
+            border: 2px solid #FF4444;
+            background: linear-gradient(135deg, #ffebee 0%, #fff9f9 100%);
+            box-shadow: 0 8px 25px rgba(255, 68, 68, 0.2);
+        }
+
+        .option.correct::after {
+            content: "✓ CORRECTO";
+            color: #4CAF50;
+            font-weight: bold;
+            margin-left: auto;
+            font-size: 12px;
+            background: rgba(76, 175, 80, 0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .option.incorrect::after {
+            content: "✗ INCORRECTO";
+            color: #FF4444;
+            font-weight: bold;
+            margin-left: auto;
+            font-size: 12px;
+            background: rgba(255, 68, 68, 0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .answer-feedback {
+            margin-top: 20px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            animation: slideUp 0.3s ease;
+        }
+
+        .answer-feedback.correct {
+            background: linear-gradient(135deg, #e8f5e9 0%, #f1f8f6 100%);
+            color: #2e7d32;
+            border: 2px solid #4CAF50;
+        }
+
+        .answer-feedback.incorrect {
+            background: linear-gradient(135deg, #ffebee 0%, #fff9f9 100%);
+            color: #c62828;
+            border: 2px solid #FF4444;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 14px 40px;
+            font-size: 16px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #0052CC 0%, #0066FF 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-submit::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn-submit:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 82, 204, 0.4);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #FF4444 0%, #FF6B6B 100%);
+            color: white;
+        }
+
+        .btn-reset:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 68, 68, 0.4);
+        }
+
+        .results {
+            background: linear-gradient(135deg, #f0f4ff 0%, #fff5f5 100%);
+            padding: 40px;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+            animation: slideUp 0.5s ease;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .score {
+            font-size: 56px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #0052CC 0%, #FF4444 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .score-percentage {
+            font-size: 28px;
+            color: #0052CC;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .results-message {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            border-left: 5px solid #FF4444;
+        }
+
+        .theme-selector {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .theme-btn {
+            padding: 10px 20px;
+            font-size: 14px;
+            border: 2px solid #0052CC;
+            background: white;
+            color: #0052CC;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .theme-btn.active {
+            background: linear-gradient(135deg, #0052CC 0%, #FF4444 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(0, 82, 204, 0.3);
+        }
+
+        .theme-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 82, 204, 0.2);
+        }
+
+        .start-screen {
+            text-align: center;
+            padding: 50px 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .start-screen h2 {
+            color: #0052CC;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .start-screen p {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .detailed-results {
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .result-item {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-left: 4px solid #0052CC;
+            border-radius: 8px;
+            text-align: left;
+        }
+
+        .result-item.incorrect {
+            border-left-color: #FF4444;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 28px;
+            }
+
+            .question-text {
+                font-size: 16px;
+            }
+
+            .content {
+                padding: 25px;
+            }
+
+            .buttons {
+                gap: 10px;
+            }
+
+            button {
+                padding: 12px 30px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 CUESTIONARIO POO</h1>
+            <p>Prueba tus conocimientos en Programación Orientada a Objetos</p>
+        </div>
+
+        <div id="startScreen" class="content start-screen">
+            <h2>Selecciona los temas a evaluar:</h2>
+            <p>Haz clic en los temas que desees incluir en tu cuestionario</p>
+            <div class="theme-selector">
+                <button class="theme-btn active" data-theme="1">📚 Herencia</button>
+                <button class="theme-btn active" data-theme="2">🔄 Polimorfismo</button>
+                <button class="theme-btn active" data-theme="3">🎯 Clases Abstractas</button>
+                <button class="theme-btn active" data-theme="4">📦 Colecciones</button>
+                <button class="theme-btn active" data-theme="5">🌱 Spring</button>
+            </div>
+            <button class="btn-submit" onclick="startQuiz()" style="margin-top: 20px; padding: 16px 50px; font-size: 18px;">
+                🚀 Comenzar Cuestionario
+            </button>
+        </div>
+
+        <div id="quizScreen" class="hidden">
+            <div class="progress-section">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+                <div class="progress-text">
+                    Pregunta <span id="currentQuestion">1</span> de <span id="totalQuestions">60</span>
+                </div>
+            </div>
+
+            <div class="content" id="questionsContainer"></div>
+
+            <div class="buttons" id="mainButtons">
+                <button class="btn-reset" onclick="resetQuiz()">↻ Reiniciar</button>
+            </div>
+        </div>
+
+        <div id="resultsScreen" class="content results">
+            <h2 style="color: #0052CC; margin-bottom: 20px; font-size: 28px;">📊 Resultados de tu Evaluación</h2>
+            <div class="score-percentage" id="scorePercentage"></div>
+            <div class="score" id="scoreDisplay"></div>
+            <div class="results-message" id="resultMessage"></div>
+            <div id="detailedResults"></div>
+            <button class="btn-submit" onclick="resetQuiz()" style="margin-top: 30px;">
+                🔄 Intentar de Nuevo
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // TEMA 1: HERENCIA (12 preguntas nuevas)
+            {
+                tema: 1,
+                numero: 1,
+                pregunta: "¿Qué implica realmente que una subclase \"herede\" de una superclase en Java?",
+                opciones: [
+                    { texto: "Que la subclase obtiene una copia física de todo el código de la superclase.", correcta: false },
+                    { texto: "Que la subclase puede acceder a todos los miembros, incluyendo constructores y campos privados.", correcta: false },
+                    { texto: "Que la subclase adquiere la interfaz y el estado de la superclase, excepto lo marcado como privado.", correcta: true },
+                    { texto: "Que la superclase se convierte en una instancia interna dentro del objeto hijo.", correcta: false }
+                ]
+            },
+            {
+                tema: 1,
+                numero: 2,
+                pregunta: "Si una clase Camion extiende de Vehiculo, ¿qué sucede si no defines un constructor en Camion?",
+                opciones: [
+                    { texto: "El programa no compila porque los constructores no se heredan.", correcta: false },
+                    { texto: "Java inserta un constructor vacío que llama automáticamente a super().", correcta: true },
+                    { texto: "El objeto Camion se crea con los valores nulos de la clase Object.", correcta: false },
+                    { texto: "La clase Camion hereda el constructor exacto de la superclase Vehiculo.", correcta: false }
+                ]
+            },
+            {
+                tema: 1,
+                numero: 3,
+                pregunta: "¿Cuál es el comportamiento de los miembros con modificador protected?",
+                opciones: [
+                    { texto: "Son visibles solo para la clase que los define y las clases en diferentes paquetes.", correcta: false },
+                    { texto: "Son visibles para cualquier clase, siempre que hereden de la clase base.", correcta: false },
+                    { texto: "Son visibles dentro del mismo paquete y para cualquier subclase en otros paquetes.", correcta: true },
+                    { texto: "Son idénticos a los miembros privados, pero permiten la redefinición de métodos.", correcta: false }
+                ]
+            },
+            {
+                tema: 1,
+                numero: 4,
+                pregunta: "¿Por qué se dice que la herencia favorece la \"reutilización de código\"?",
+                opciones: [
+                    { texto: "Porque permite copiar y pegar métodos de una clase a otra automáticamente.", correcta: false },
+                    { texto: "Porque los cambios en la superclase se reflejan en todas las subclases sin modificar cada una.", correcta: true },
+                    { texto: "Porque evita que el desarrollador tenga que usar la palabra clave new.", correcta: false },
+                    { texto: "Porque permite que una sola variable almacene múltiples tipos de datos primitivos.", correcta: false }
+                ]
+            },
+            {
+                tema: 1,
+                numero: 5,
+                pregunta: "¿Qué restricción aplica Java sobre la palabra clave extends?",
+                opciones: [
+                    { texto: "Una clase puede extender de múltiples clases si todas son abstractas.", correcta: false },
+                    { texto: "Una clase solo puede extender de una única superclase (herencia simple).", correcta: true },
+                    { texto: "No se puede extender de clases que implementen más de dos interfaces.", correcta: false },
+                    { texto: "Solo se permite extender de clases que pertenezcan al paquete java.lang.", correcta: false }
+                ]
+            },
+            {
+                tema: 1,
+                numero: 6,
+                pregunta: "¿Para qué sirve invocar super(parametros) en la primera línea de un constructor de una subclase?",
+                opciones: [
+                    { texto: "Para clonar el estado de la superclase en una variable local.", correcta: false },
+                    { texto: "Para ejecutar la lógica de inicialización definida en el constructor de la superclase.", correcta: true },
+                    { texto: "Para convertir el objeto actual en una instancia de la superclase de forma temporal.", correcta: false },
+                    { texto: "Para evitar que la subclase herede los métodos privados.", correcta: false }
+                ]
+            },
+            {
+                tema: 1,
+                numero: 7,
+                pregunta: "Si una clase A hereda de B, y B hereda de C, ¿qué puede hacer un objeto de tipo A?",
+                opciones: [
+                    { texto: "Solo puede usar los métodos definidos en A.", correcta: false },
+                    { texto: "Puede usar los métodos de A y B, pero los de C están ocultos.", correcta: false },
+                    { texto: "Puede usar todos los métodos no privados definidos en A, B y C.", correcta: true },
+                    { texto: "Solo puede acceder a los métodos de C mediante el operador super.super.", correcta: false }
+                ]
+            },
+            {
+                tema: 1,
+                numero: 8,
+                pregunta: "¿Cuál es la relación lógica correcta entre CuentaAhorro y Cuenta en un diagrama de herencia?",
+                opciones: [
+                    { texto: "Cuenta \"es-un\" CuentaAhorro.", correcta: false },
+                    { texto: "CuentaAhorro \"tiene-una\" Cuenta.", correcta: false },
+                    { texto: "CuentaAhorro \"es-un\" tipo de Cuenta.", correcta: true },
+                    { texto: "Cuenta y CuentaAhorro son clases independientes unidas por una interfaz.", correcta: false }
+                ]
+            },
+            {
+                tema: 1,
+                numero: 9,
+                pregunta: "¿Qué sucede si intentas extender una clase que ha sido marcada con el modificador final?",
+                opciones: [
+                    { texto: "La subclase hereda todo, pero no puede sobrescribir ningún método.", correcta: false },
+                    { texto: "Se produce un error de compilación.", correcta: true },
+                    { texto: "Java permite la herencia pero marca todos los métodos del hijo como estáticos.", correcta: false },
+                    { texto: "La clase final se convierte automáticamente en una interfaz para permitir la extensión.", correcta: false }
+                ]
+            },
+            {
+                tema: 1,
+                numero: 10,
+                pregunta: "¿Cómo se representa gráficamente la herencia en un diagrama de clases UML?",
+                opciones: [
+                    { texto: "Una línea punteada con una flecha abierta.", correcta: false },
+                    { texto: "Una línea continua con un rombo en el extremo de la superclase.", correcta: false },
+                    { texto: "Una línea continua con una flecha en forma de triángulo vacío apuntando a la superclase.", correcta: true },
+                    { texto: "Un rectángulo que encierra a ambas clases.", correcta: false }
+                ]
+            },
+            {
+                tema: 1,
+                numero: 11,
+                pregunta: "¿Qué es la \"especialización\" en el contexto de la herencia?",
+                opciones: [
+                    { texto: "El proceso de crear una superclase a partir de rasgos comunes de varias subclases.", correcta: false },
+                    { texto: "El proceso de definir comportamientos más específicos en una subclase que no existen en la superclase.", correcta: true },
+                    { texto: "La capacidad de una clase de implementar más de 10 interfaces.", correcta: false },
+                    { texto: "El uso de métodos estáticos para evitar el uso de memoria RAM.", correcta: false }
+                ]
+            },
+            {
+                tema: 1,
+                numero: 12,
+                pregunta: "En Java, si no escribes explícitamente extends, ¿de qué clase heredas por defecto?",
+                opciones: [
+                    { texto: "De ninguna, la clase queda aislada.", correcta: false },
+                    { texto: "De la clase System.", correcta: false },
+                    { texto: "De la clase java.lang.Object.", correcta: true },
+                    { texto: "De la clase Main.", correcta: false }
+                ]
+            },
+            // TEMA 2: POLIMORFISMO (12 preguntas nuevas)
+            {
+                tema: 2,
+                numero: 1,
+                pregunta: "¿Cuál es el requisito indispensable para aplicar polimorfismo mediante redefinición?",
+                opciones: [
+                    { texto: "Que las clases no tengan relación de herencia.", correcta: false },
+                    { texto: "Que los métodos tengan nombres distintos pero realicen la misma tarea.", correcta: false },
+                    { texto: "Que exista una jerarquía de clases con métodos que tengan la misma firma.", correcta: true },
+                    { texto: "Que todos los atributos sean públicos.", correcta: false }
+                ]
+            },
+            {
+                tema: 2,
+                numero: 2,
+                pregunta: "¿A qué se refiere el concepto de \"ligadura tardía\" (late binding)?",
+                opciones: [
+                    { texto: "A que el compilador decide qué método usar antes de ejecutar el programa.", correcta: false },
+                    { texto: "A que la decisión de qué implementación de método ejecutar se toma en tiempo de ejecución.", correcta: true },
+                    { texto: "A que los objetos tardan más en cargarse en la memoria caché.", correcta: false },
+                    { texto: "A que las interfaces deben definirse después de las clases concretas.", correcta: false }
+                ]
+            },
+            {
+                tema: 2,
+                numero: 3,
+                pregunta: "Si tienes una lista de tipo List<Animal> que contiene objetos Perro, Gato y Loro, y llamas al método hacerSonido(), ¿qué sucede?",
+                opciones: [
+                    { texto: "Todos emiten el mismo sonido definido en la clase Animal.", correcta: false },
+                    { texto: "Se produce un error porque la lista no sabe qué animal es cada uno.", correcta: false },
+                    { texto: "Cada objeto ejecuta su propia versión del método hacerSonido().", correcta: true },
+                    { texto: "Solo el primer elemento de la lista puede ejecutar el método.", correcta: false }
+                ]
+            },
+            {
+                tema: 2,
+                numero: 4,
+                pregunta: "¿Qué sucede cuando aplicas \"Upcasting\" en Java?",
+                opciones: [
+                    { texto: "Pierdes el acceso a los métodos específicos de la subclase que no están en la superclase.", correcta: true },
+                    { texto: "Ganas acceso a los atributos privados del padre.", correcta: false },
+                    { texto: "El objeto se destruye y se crea uno nuevo de menor jerarquía.", correcta: false },
+                    { texto: "Se requiere un casting explícito entre paréntesis (Tipo).", correcta: false }
+                ]
+            },
+            {
+                tema: 2,
+                numero: 5,
+                pregunta: "¿Qué es el polimorfismo de parámetros (sobrecarga)?",
+                opciones: [
+                    { texto: "Redefinir un método en una subclase con la misma firma.", correcta: false },
+                    { texto: "Definir múltiples métodos con el mismo nombre pero diferente lista de parámetros en la misma clase.", correcta: true },
+                    { texto: "La capacidad de una interfaz de heredar de otra interfaz.", correcta: false },
+                    { texto: "El uso de la palabra clave super para llamar a métodos del padre.", correcta: false }
+                ]
+            },
+            {
+                tema: 2,
+                numero: 6,
+                pregunta: "¿Cuál es la función del operador instanceof?",
+                opciones: [
+                    { texto: "Crear una nueva instancia de una clase dinámicamente.", correcta: false },
+                    { texto: "Verificar en tiempo de ejecución si un objeto pertenece a una clase o interfaz específica.", correcta: true },
+                    { texto: "Comparar si dos objetos tienen el mismo valor en sus atributos.", correcta: false },
+                    { texto: "Eliminar un objeto de la memoria si no es del tipo esperado.", correcta: false }
+                ]
+            },
+            {
+                tema: 2,
+                numero: 7,
+                pregunta: "En polimorfismo, ¿qué determina qué métodos se pueden \"ver\" y qué métodos se van a \"ejecutar\"?",
+                opciones: [
+                    { texto: "El tipo de referencia determina lo que se ve; el tipo de objeto real determina lo que se ejecuta.", correcta: true },
+                    { texto: "El tipo de objeto real determina lo que se ve; el compilador determina lo que se ejecuta.", correcta: false },
+                    { texto: "Ambos procesos son determinados únicamente por la superclase.", correcta: false },
+                    { texto: "Las interfaces determinan la ejecución y las clases la visibilidad.", correcta: false }
+                ]
+            },
+            {
+                tema: 2,
+                numero: 8,
+                pregunta: "¿Por qué el operador + en Java se considera polimórfico?",
+                opciones: [
+                    { texto: "Porque puede sumar infinitos números a la vez.", correcta: false },
+                    { texto: "Porque puede realizar tanto sumas aritméticas como concatenación de cadenas según el contexto.", correcta: true },
+                    { texto: "Porque es el único operador que funciona dentro de las interfaces.", correcta: false },
+                    { texto: "Porque cambia de color en el IDE según el tipo de dato.", correcta: false }
+                ]
+            },
+            {
+                tema: 2,
+                numero: 9,
+                pregunta: "¿Qué ocurre si intentas hacer un \"Downcasting\" de un objeto Vehiculo a Avion si el objeto original no era un Avion?",
+                opciones: [
+                    { texto: "El programa ignora la instrucción y continúa.", correcta: false },
+                    { texto: "El objeto se convierte automáticamente en Avion con valores por defecto.", correcta: false },
+                    { texto: "Se lanza una excepción de tipo ClassCastException en tiempo de ejecución.", correcta: true },
+                    { texto: "El compilador impide que el programa se ejecute (error de sintaxis).", correcta: false }
+                ]
+            },
+            {
+                tema: 2,
+                numero: 10,
+                pregunta: "¿Cuál es la principal ventaja de usar polimorfismo en los parámetros de un método?",
+                opciones: [
+                    { texto: "Que el método se ejecuta más rápido.", correcta: false },
+                    { texto: "Que el método puede recibir cualquier objeto que cumpla con la jerarquía, haciendo el código más genérico.", correcta: true },
+                    { texto: "Que no es necesario documentar el código.", correcta: false },
+                    { texto: "Que los atributos del objeto recibido se vuelven públicos automáticamente.", correcta: false }
+                ]
+            },
+            {
+                tema: 2,
+                numero: 11,
+                pregunta: "¿Qué es un \"método virtual\" en el contexto de Java?",
+                opciones: [
+                    { texto: "Un método que solo existe en la nube.", correcta: false },
+                    { texto: "Todos los métodos no estáticos, ya que pueden ser redefinidos y resueltos polimórficamente.", correcta: true },
+                    { texto: "Un método que no tiene código (abstracto).", correcta: false },
+                    { texto: "Un método que se invoca mediante una interfaz de red.", correcta: false }
+                ]
+            },
+            {
+                tema: 2,
+                numero: 12,
+                pregunta: "Si una clase Hijo redefine un método mostrar() de Padre, y usamos Padre p = new Hijo(); p.mostrar();, ¿qué se ejecuta?",
+                opciones: [
+                    { texto: "El método de la clase Padre.", correcta: false },
+                    { texto: "El método de la clase Hijo.", correcta: true },
+                    { texto: "Ambos métodos, uno tras otro.", correcta: false },
+                    { texto: "Ninguno, genera un error de ambigüedad.", correcta: false }
+                ]
+            },
+            // TEMA 3: CLASES ABSTRACTAS (12 preguntas nuevas)
+            {
+                tema: 3,
+                numero: 1,
+                pregunta: "¿Qué define fundamentalmente a una clase abstracta frente a una clase concreta?",
+                opciones: [
+                    { texto: "La clase abstracta debe tener obligatoriamente todos sus métodos sin cuerpo.", correcta: false },
+                    { texto: "La clase abstracta no permite la creación de instancias mediante el operador new.", correcta: true },
+                    { texto: "La clase abstracta no puede tener atributos, solo métodos.", correcta: false },
+                    { texto: "La clase abstracta solo puede ser heredada por interfaces.", correcta: false }
+                ]
+            },
+            {
+                tema: 3,
+                numero: 2,
+                pregunta: "¿Qué es una \"clase pura\" en términos de interfaces?",
+                opciones: [
+                    { texto: "Una clase que no tiene errores de compilación.", correcta: false },
+                    { texto: "Una interfaz, ya que tradicionalmente solo contenía declaraciones de métodos sin implementación.", correcta: true },
+                    { texto: "Una clase que solo hereda de Object.", correcta: false },
+                    { texto: "Una clase donde todos los atributos son privados.", correcta: false }
+                ]
+            },
+            {
+                tema: 3,
+                numero: 3,
+                pregunta: "¿Qué sucede si una clase concreta implementa una interfaz pero no define uno de sus métodos?",
+                opciones: [
+                    { texto: "El método se crea automáticamente con un cuerpo vacío.", correcta: false },
+                    { texto: "La clase debe ser declarada como abstract o se producirá un error de compilación.", correcta: true },
+                    { texto: "La interfaz hereda el comportamiento por defecto de la clase Object.", correcta: false },
+                    { texto: "Java asume que el método no es necesario y lo ignora.", correcta: false }
+                ]
+            },
+            {
+                tema: 3,
+                numero: 4,
+                pregunta: "¿Cuál es el estereotipo UML utilizado para identificar una interfaz?",
+                opciones: [
+                    { texto: "<<abstract>>", correcta: false },
+                    { texto: "[[interface]]", correcta: false },
+                    { texto: "<<interface>>", correcta: true },
+                    { texto: "{{contract}}", correcta: false }
+                ]
+            },
+            {
+                tema: 3,
+                numero: 5,
+                pregunta: "¿Qué tipo de miembros puede tener una interfaz en Java (versiones estándar)?",
+                opciones: [
+                    { texto: "Métodos abstractos y constantes públicas, estáticas y finales.", correcta: true },
+                    { texto: "Métodos privados con cuerpo y variables de instancia protegidas.", correcta: false },
+                    { texto: "Solo constructores y métodos finales.", correcta: false },
+                    { texto: "Únicamente métodos estáticos que no pueden ser sobrescritos.", correcta: false }
+                ]
+            },
+            {
+                tema: 3,
+                numero: 6,
+                pregunta: "¿Cuál es el propósito de un método abstracto?",
+                opciones: [
+                    { texto: "Definir una implementación que sirva para todas las subclases por igual.", correcta: false },
+                    { texto: "Forzar a las subclases a proporcionar su propia implementación específica.", correcta: true },
+                    { texto: "Ahorrar memoria al no escribir el código del método.", correcta: false },
+                    { texto: "Permitir que el método sea llamado sin crear un objeto.", correcta: false }
+                ]
+            },
+            {
+                tema: 3,
+                numero: 7,
+                pregunta: "¿Qué diferencia principal hay entre los atributos de una clase abstracta y una interfaz?",
+                opciones: [
+                    { texto: "La clase abstracta solo permite constantes; la interfaz permite variables.", correcta: false },
+                    { texto: "La clase abstracta puede tener variables de instancia (estado); la interfaz solo constantes.", correcta: true },
+                    { texto: "Ambos solo permiten constantes públicas.", correcta: false },
+                    { texto: "La interfaz puede tener atributos privados y la clase abstracta no.", correcta: false }
+                ]
+            },
+            {
+                tema: 3,
+                numero: 8,
+                pregunta: "¿Cómo logra Java simular la \"herencia múltiple\" si solo permite extender de una clase?",
+                opciones: [
+                    { texto: "Permitiendo que una clase implemente múltiples interfaces.", correcta: true },
+                    { texto: "Usando clases abstractas anidadas.", correcta: false },
+                    { texto: "Permitiendo que una clase herede de Object varias veces.", correcta: false },
+                    { texto: "No existe ninguna forma de simular herencia múltiple en Java.", correcta: false }
+                ]
+            },
+            {
+                tema: 3,
+                numero: 9,
+                pregunta: "¿Qué relación describe mejor el uso de una interfaz?",
+                opciones: [
+                    { texto: "Relación de identidad (\"es-un\").", correcta: false },
+                    { texto: "Relación de capacidad o comportamiento (\"puede-hacer\").", correcta: true },
+                    { texto: "Relación de propiedad (\"tiene-un\").", correcta: false },
+                    { texto: "Relación de dependencia débil (\"usa-un\").", correcta: false }
+                ]
+            },
+            {
+                tema: 3,
+                numero: 10,
+                pregunta: "¿Para qué se usa un \"Contrato Formal\" en programación?",
+                opciones: [
+                    { texto: "Para que el cliente pague por el software desarrollado.", correcta: false },
+                    { texto: "Para asegurar que cualquier clase que implemente la interfaz cumpla con ciertos métodos.", correcta: true },
+                    { texto: "Para evitar que otros programadores lean el código fuente.", correcta: false },
+                    { texto: "Para conectar el programa con el sistema operativo de forma legal.", correcta: false }
+                ]
+            },
+            {
+                tema: 3,
+                numero: 11,
+                pregunta: "¿Qué sucede si una clase abstracta no tiene ningún método abstracto?",
+                opciones: [
+                    { texto: "Deja de ser abstracta automáticamente.", correcta: false },
+                    { texto: "Sigue siendo abstracta y no puede ser instanciada, aunque todos sus métodos tengan cuerpo.", correcta: true },
+                    { texto: "Se produce un error de compilación por falta de abstracción.", correcta: false },
+                    { texto: "Se convierte en una interfaz de forma implícita.", correcta: false }
+                ]
+            },
+            {
+                tema: 3,
+                numero: 12,
+                pregunta: "¿Puede una interfaz extender de otra interfaz?",
+                opciones: [
+                    { texto: "No, las interfaces solo pueden ser implementadas por clases.", correcta: false },
+                    { texto: "Sí, una interfaz puede extender de una o varias interfaces usando extends.", correcta: true },
+                    { texto: "Solo si ambas interfaces pertenecen al mismo paquete.", correcta: false },
+                    { texto: "Sí, pero debe usar la palabra clave implements en lugar de extends.", correcta: false }
+                ]
+            },
+            // TEMA 4: COLECCIONES (12 preguntas nuevas)
+            {
+                tema: 4,
+                numero: 1,
+                pregunta: "¿Qué caracteriza a la estructura de un Arreglo (Array) convencional?",
+                opciones: [
+                    { texto: "Su tamaño puede crecer dinámicamente según la necesidad.", correcta: false },
+                    { texto: "Es una estructura homogénea de tamaño fijo definida al momento de la creación.", correcta: true },
+                    { texto: "Puede almacenar diferentes tipos de datos mezclados sin restricciones.", correcta: false },
+                    { texto: "Los elementos se almacenan en diferentes partes de la memoria de forma aleatoria.", correcta: false }
+                ]
+            },
+            {
+                tema: 4,
+                numero: 2,
+                pregunta: "¿Cuál es el resultado de intentar acceder a array[10] en un arreglo de tamaño 10?",
+                opciones: [
+                    { texto: "Obtienes el valor del último elemento.", correcta: false },
+                    { texto: "Obtienes un valor nulo o cero.", correcta: false },
+                    { texto: "Se lanza una excepción ArrayIndexOutOfBoundsException.", correcta: true },
+                    { texto: "El arreglo se expande automáticamente para evitar el error.", correcta: false }
+                ]
+            },
+            {
+                tema: 4,
+                numero: 3,
+                pregunta: "¿Cómo se obtiene la cantidad de elementos en un ArrayList?",
+                opciones: [
+                    { texto: "Usando el atributo .length.", correcta: false },
+                    { texto: "Usando el método .size().", correcta: true },
+                    { texto: "Usando la función .count().", correcta: false },
+                    { texto: "Usando el atributo .dimension.", correcta: false }
+                ]
+            },
+            {
+                tema: 4,
+                numero: 4,
+                pregunta: "¿Qué ventaja ofrece un ArrayList sobre un arreglo fijo al eliminar un elemento intermedio?",
+                opciones: [
+                    { texto: "El ArrayList se destruye y se vuelve a crear solo.", correcta: false },
+                    { texto: "El ArrayList ajusta automáticamente los índices de los elementos restantes.", correcta: true },
+                    { texto: "El ArrayList deja un espacio vacío (null) de forma permanente.", correcta: false },
+                    { texto: "No hay ventaja, ambos se comportan igual.", correcta: false }
+                ]
+            },
+            {
+                tema: 4,
+                numero: 5,
+                pregunta: "¿Qué tipo de datos NO puede almacenar directamente una colección (como ArrayList) sin usar clases envolventes (Wrappers)?",
+                opciones: [
+                    { texto: "Objetos de clases personalizadas.", correcta: false },
+                    { texto: "Cadenas de texto (String).", correcta: false },
+                    { texto: "Tipos primitivos (int, double, char).", correcta: true },
+                    { texto: "Otras colecciones.", correcta: false }
+                ]
+            },
+            {
+                tema: 4,
+                numero: 6,
+                pregunta: "¿Cuál es la función del método set(índice, objeto) en un ArrayList?",
+                opciones: [
+                    { texto: "Insertar un objeto desplazando a los demás.", correcta: false },
+                    { texto: "Reemplazar el objeto existente en esa posición por uno nuevo.", correcta: true },
+                    { texto: "Eliminar el objeto en esa posición.", correcta: false },
+                    { texto: "Ordenar la lista alfabéticamente.", correcta: false }
+                ]
+            },
+            {
+                tema: 4,
+                numero: 7,
+                pregunta: "¿Qué devuelve el método indexOf(objeto) si el elemento buscado no existe en la lista?",
+                opciones: [
+                    { texto: "0", correcta: false },
+                    { texto: "null", correcta: false },
+                    { texto: "-1", correcta: true },
+                    { texto: "Lanza una excepción de error.", correcta: false }
+                ]
+            },
+            {
+                tema: 4,
+                numero: 8,
+                pregunta: "¿Qué significa que un arreglo sea \"homogéneo\"?",
+                opciones: [
+                    { texto: "Que todos sus elementos se encuentran en el mismo estado de ejecución.", correcta: false },
+                    { texto: "Que todos los elementos deben ser del mismo tipo de dato.", correcta: true },
+                    { texto: "Que el arreglo puede ser accedido por múltiples hilos al mismo tiempo.", correcta: false },
+                    { texto: "Que el nombre del arreglo debe ser igual al nombre de la clase.", correcta: false }
+                ]
+            },
+            {
+                tema: 4,
+                numero: 9,
+                pregunta: "¿Para qué sirve el método isEmpty() en una colección?",
+                opciones: [
+                    { texto: "Para borrar todos los datos.", correcta: false },
+                    { texto: "Para verificar si la colección tiene un tamaño de cero elementos.", correcta: true },
+                    { texto: "Para llenar la colección con valores nulos.", correcta: false },
+                    { texto: "Para liberar el espacio de memoria RAM ocupado.", correcta: false }
+                ]
+            },
+            {
+                tema: 4,
+                numero: 10,
+                pregunta: "¿Cuál es la diferencia principal entre length y size()?",
+                opciones: [
+                    { texto: "length es para cadenas y size() para números.", correcta: false },
+                    { texto: "length es un atributo de arreglos fijos; size() es un método de colecciones dinámicas.", correcta: true },
+                    { texto: "size() devuelve el tamaño en bytes y length la cantidad de caracteres.", correcta: false },
+                    { texto: "No hay diferencia, son sinónimos en Java.", correcta: false }
+                ]
+            },
+            {
+                tema: 4,
+                numero: 11,
+                pregunta: "¿Qué sucede si se usa el método add(elemento) sin especificar un índice en un ArrayList?",
+                opciones: [
+                    { texto: "El elemento se añade al principio de la lista.", correcta: false },
+                    { texto: "El elemento se añade al final de la lista.", correcta: true },
+                    { texto: "El elemento reemplaza al primer elemento existente.", correcta: false },
+                    { texto: "Se genera un error porque el índice es obligatorio.", correcta: false }
+                ]
+            },
+            {
+                tema: 4,
+                numero: 12,
+                pregunta: "¿Qué utilidad tiene el uso de \"Generics\" (ej. ArrayList<String>) al declarar colecciones?",
+                opciones: [
+                    { texto: "Permite que la lista sea más rápida al compilar.", correcta: false },
+                    { texto: "Garantiza que solo se puedan añadir objetos del tipo especificado, evitando errores de casting.", correcta: true },
+                    { texto: "Permite que la lista guarde cualquier tipo de dato sin restricciones.", correcta: false },
+                    { texto: "Sirve para que la lista sea visible desde otros paquetes.", correcta: false }
+                ]
+            },
+            // TEMA 5: JAVA SPRING (12 preguntas nuevas)
+            {
+                tema: 5,
+                numero: 1,
+                pregunta: "¿Cuál es el propósito central del framework Spring?",
+                opciones: [
+                    { texto: "Crear interfaces gráficas de escritorio para Windows.", correcta: false },
+                    { texto: "Simplificar el desarrollo de aplicaciones empresariales mediante la modularidad y el desacoplamiento.", correcta: true },
+                    { texto: "Sustituir a las bases de datos relacionales por archivos de texto.", correcta: false },
+                    { texto: "Automatizar la escritura de código Java sin intervención humana.", correcta: false }
+                ]
+            },
+            {
+                tema: 5,
+                numero: 2,
+                pregunta: "¿Qué es el \"Contenedor de Spring\"?",
+                opciones: [
+                    { texto: "Un servidor físico donde se alojan las aplicaciones.", correcta: false },
+                    { texto: "El núcleo que gestiona el ciclo de vida y la configuración de los objetos (Beans) de la aplicación.", correcta: true },
+                    { texto: "Una base de datos integrada para pruebas rápidas.", correcta: false },
+                    { texto: "Una herramienta para comprimir archivos .jar.", correcta: false }
+                ]
+            },
+            {
+                tema: 5,
+                numero: 3,
+                pregunta: "¿Cómo ayuda la \"Inyección de Dependencias\" al mantenimiento del código?",
+                opciones: [
+                    { texto: "Permite que las clases creen sus propias dependencias internamente.", correcta: false },
+                    { texto: "Reduce el acoplamiento al proporcionar las dependencias desde el exterior, facilitando las pruebas.", correcta: true },
+                    { texto: "Aumenta la velocidad de ejecución al evitar el uso de interfaces.", correcta: false },
+                    { texto: "Elimina la necesidad de usar el lenguaje SQL.", correcta: false }
+                ]
+            },
+            {
+                tema: 5,
+                numero: 4,
+                pregunta: "¿Qué característica define a Spring Boot frente al Spring tradicional?",
+                opciones: [
+                    { texto: "Spring Boot no usa el lenguaje Java.", correcta: false },
+                    { texto: "Spring Boot utiliza configuración automática (opinada) para reducir el trabajo manual.", correcta: true },
+                    { texto: "Spring Boot requiere obligatoriamente servidores externos como Glassfish.", correcta: false },
+                    { texto: "Spring Boot solo funciona para aplicaciones de consola.", correcta: false }
+                ]
+            },
+            {
+                tema: 5,
+                numero: 5,
+                pregunta: "¿Qué significa que una aplicación Spring Boot sea \"Self-contained\" (Autocontenida)?",
+                opciones: [
+                    { texto: "Que no puede conectarse a internet.", correcta: false },
+                    { texto: "Que incluye su propio servidor web (embebido) y no necesita instalación externa.", correcta: true },
+                    { texto: "Que el código se guarda en un solo archivo .java.", correcta: false },
+                    { texto: "Que no permite el uso de librerías de terceros.", correcta: false }
+                ]
+            },
+            {
+                tema: 5,
+                numero: 6,
+                pregunta: "¿Cuál es el papel del archivo pom.xml en un proyecto Spring con Maven?",
+                opciones: [
+                    { texto: "Almacenar las contraseñas de la base de datos.", correcta: false },
+                    { texto: "Gestionar las dependencias, librerías y versiones del proyecto.", correcta: true },
+                    { texto: "Definir la lógica de los controladores de la aplicación.", correcta: false },
+                    { texto: "Configurar los estilos visuales de la interfaz web.", correcta: false }
+                ]
+            },
+            {
+                tema: 5,
+                numero: 7,
+                pregunta: "¿Qué función cumple la anotación @RestController?",
+                opciones: [
+                    { texto: "Indica que la clase es un componente de persistencia de datos.", correcta: false },
+                    { texto: "Marca la clase como un controlador capaz de manejar peticiones HTTP y devolver datos (JSON/XML).", correcta: true },
+                    { texto: "Se usa para definir métodos que se ejecutan solo al iniciar el servidor.", correcta: false },
+                    { texto: "Protege la aplicación contra ataques de virus.", correcta: false }
+                ]
+            },
+            {
+                tema: 5,
+                numero: 8,
+                pregunta: "¿Qué capa de la arquitectura Spring se encarga de la comunicación directa con la base de datos?",
+                opciones: [
+                    { texto: "Controller", correcta: false },
+                    { texto: "Service", correcta: false },
+                    { texto: "Repository", correcta: true },
+                    { texto: "DTO", correcta: false }
+                ]
+            },
+            {
+                tema: 5,
+                numero: 9,
+                pregunta: "¿Cuál es el flujo estándar de una petición en Spring MVC?",
+                opciones: [
+                    { texto: "Database -> Service -> Controller -> Cliente.", correcta: false },
+                    { texto: "Cliente -> Controller -> Service -> Repository -> Database.", correcta: true },
+                    { texto: "Service -> Repository -> Cliente -> Controller.", correcta: false },
+                    { texto: "Cliente -> Repository -> Controller -> Service.", correcta: false }
+                ]
+            },
+            {
+                tema: 5,
+                numero: 10,
+                pregunta: "¿Qué ventaja ofrece Spring Data JPA?",
+                opciones: [
+                    { texto: "Permite crear bases de datos sin usar tablas.", correcta: false },
+                    { texto: "Simplifica el acceso a datos permitiendo realizar consultas mediante nombres de métodos o interfaces.", correcta: true },
+                    { texto: "Aumenta la resolución de las imágenes en una página web.", correcta: false },
+                    { texto: "Sustituye por completo al programador de backend.", correcta: false }
+                ]
+            },
+            {
+                tema: 5,
+                numero: 11,
+                pregunta: "¿Qué es un \"Bean\" en Spring?",
+                opciones: [
+                    { texto: "Un tipo de error que ocurre al conectar la base de datos.", correcta: false },
+                    { texto: "Un objeto gestionado por el contenedor de inversión de control (IoC) de Spring.", correcta: true },
+                    { texto: "Una semilla de código que crece con cada ejecución.", correcta: false },
+                    { texto: "El nombre del servidor web por defecto.", correcta: false }
+                ]
+            },
+            {
+                tema: 5,
+                numero: 12,
+                pregunta: "¿Para qué sirve Spring Security?",
+                opciones: [
+                    { texto: "Para evitar que el ordenador se sobrecaliente.", correcta: false },
+                    { texto: "Para gestionar la autenticación, autorización y protección contra vulnerabilidades comunes.", correcta: true },
+                    { texto: "Para encriptar el código fuente y que no pueda ser copiado.", correcta: false },
+                    { texto: "Para hacer copias de seguridad de la base de datos automáticamente.", correcta: false }
+                ]
+            }
+        ];
+
+        let selectedThemes = new Set(['1', '2', '3', '4', '5']);
+        let currentQuestion = 0;
+        let answers = {};
+        let filteredQuestions = [];
+
+        // Función para barajar array
+        function shuffle(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        // Seleccionar tema
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.classList.toggle('active');
+                const theme = this.dataset.theme;
+                if (this.classList.contains('active')) {
+                    selectedThemes.add(theme);
+                } else {
+                    selectedThemes.delete(theme);
+                }
+            });
+        });
+
+        // Iniciar cuestionario
+        function startQuiz() {
+            if (selectedThemes.size === 0) {
+                alert('Selecciona al menos un tema');
+                return;
+            }
+
+            // Filtrar preguntas por temas seleccionados
+            filteredQuestions = questions.filter(q => 
+                selectedThemes.has(q.tema.toString())
+            );
+
+            // Barajar preguntas
+            filteredQuestions = shuffle(filteredQuestions);
+
+            // Barajar opciones de cada pregunta
+            filteredQuestions.forEach(q => {
+                q.opciones = shuffle(q.opciones);
+            });
+
+            currentQuestion = 0;
+            answers = {};
+            answerChecked = false;
+            answerCorrect = false;
+
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.remove('hidden');
+            document.getElementById('resultsScreen').classList.remove('results');
+
+            document.getElementById('totalQuestions').textContent = filteredQuestions.length;
+
+            renderQuestion();
+        }
+
+        let answerChecked = false;
+        let answerCorrect = false;
+
+        // Renderizar pregunta
+        function renderQuestion() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+
+            const q = filteredQuestions[currentQuestion];
+            const temaNombres = {
+                1: '📚 TEMA 1: HERENCIA',
+                2: '🔄 TEMA 2: POLIMORFISMO',
+                3: '🎯 TEMA 3: CLASES ABSTRACTAS',
+                4: '📦 TEMA 4: COLECCIONES',
+                5: '🌱 TEMA 5: JAVA SPRING'
+            };
+
+            let html = `
+                <div class="tema-title">${temaNombres[q.tema]}</div>
+                <div class="question-container">
+                    <div class="question-number">Pregunta ${currentQuestion + 1}</div>
+                    <div class="question-text">${q.pregunta}</div>
+                    <div class="options">
+            `;
+
+            q.opciones.forEach((opcion, index) => {
+                const optionId = `option_${currentQuestion}_${index}`;
+                const isSelected = answers[currentQuestion] === index;
+                const correctAnswerIndex = q.opciones.findIndex(opt => opt.correcta);
+                let optionClass = '';
+                
+                if (answerChecked) {
+                    if (index === correctAnswerIndex) {
+                        optionClass = 'correct';
+                    } else if (isSelected && index !== correctAnswerIndex) {
+                        optionClass = 'incorrect';
+                    }
+                }
+                
+                html += `
+                    <div class="option ${optionClass}">
+                        <label>
+                            <input type="radio" name="answer_${currentQuestion}" id="${optionId}" 
+                                value="${index}" ${isSelected ? 'checked' : ''} 
+                                onchange="answers[${currentQuestion}] = ${index}; answerChecked = false;" 
+                                ${answerChecked ? 'disabled' : ''}>
+                            ${opcion.texto}
+                        </label>
+                    </div>
+                `;
+            });
+
+            html += `</div>`;
+            
+            if (answerChecked) {
+                const message = answerCorrect ? '✓ ¡Correcto!' : '✗ Incorrecto';
+                const messageClass = answerCorrect ? 'correct' : 'incorrect';
+                html += `<div class="answer-feedback ${messageClass}">${message}</div>`;
+            }
+            
+            html += `</div>`;
+            container.innerHTML = html;
+
+            // Actualizar progreso
+            document.getElementById('currentQuestion').textContent = currentQuestion + 1;
+            const progress = ((currentQuestion + 1) / filteredQuestions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+
+            // Actualizar botones
+            updateQuestionButtons();
+        }
+
+        // Actualizar botones según estado
+        function updateQuestionButtons() {
+            const buttonsContainer = document.querySelector('.buttons');
+            let buttonsHtml = '';
+            
+            if (!answerChecked) {
+                buttonsHtml = `
+                    <button class="btn-submit" onclick="checkAnswer()">✓ Comprobar respuesta</button>
+                    <button class="btn-reset" onclick="resetQuiz()" style="background: linear-gradient(135deg, #666 0%, #888 100%);">↻ Reiniciar</button>
+                `;
+            } else {
+                if (currentQuestion < filteredQuestions.length - 1) {
+                    buttonsHtml = `
+                        <button class="btn-submit" onclick="nextQuestion()">Siguiente pregunta →</button>
+                        <button class="btn-reset" onclick="resetQuiz()" style="background: linear-gradient(135deg, #666 0%, #888 100%);">↻ Reiniciar</button>
+                    `;
+                } else {
+                    buttonsHtml = `
+                        <button class="btn-submit" onclick="finishQuiz()">✓ Finalizar Cuestionario</button>
+                        <button class="btn-reset" onclick="resetQuiz()" style="background: linear-gradient(135deg, #666 0%, #888 100%);">↻ Reiniciar</button>
+                    `;
+                }
+            }
+            buttonsContainer.innerHTML = buttonsHtml;
+        }
+
+        // Verificar respuesta
+        function checkAnswer() {
+            if (answers[currentQuestion] === undefined) {
+                alert('Por favor selecciona una respuesta');
+                return;
+            }
+            
+            const q = filteredQuestions[currentQuestion];
+            const correctAnswerIndex = q.opciones.findIndex(opt => opt.correcta);
+            answerCorrect = answers[currentQuestion] === correctAnswerIndex;
+            answerChecked = true;
+            renderQuestion();
+        }
+
+        // Siguiente pregunta
+        function nextQuestion() {
+            if (currentQuestion < filteredQuestions.length - 1) {
+                currentQuestion++;
+                answerChecked = false;
+                renderQuestion();
+            }
+        }
+
+        // Finalizar cuestionario
+        function finishQuiz() {
+            submitAnswers();
+        }
+
+        // Enviar respuestas
+        function submitAnswers() {
+            let correctCount = 0;
+            let resultsDetail = '<div class="detailed-results">';
+
+            filteredQuestions.forEach((q, index) => {
+                const userAnswerIndex = answers[index];
+                const correctAnswerIndex = q.opciones.findIndex(opt => opt.correcta);
+
+                if (userAnswerIndex === correctAnswerIndex) {
+                    correctCount++;
+                }
+
+                const temaNombres = {
+                    1: 'TEMA 1',
+                    2: 'TEMA 2',
+                    3: 'TEMA 3',
+                    4: 'TEMA 4',
+                    5: 'TEMA 5'
+                };
+
+                const isCorrect = userAnswerIndex === correctAnswerIndex;
+                const resultClass = isCorrect ? '' : 'incorrect';
+
+                resultsDetail += `
+                    <div class="result-item ${resultClass}">
+                        <strong>${isCorrect ? '✓' : '✗'} ${temaNombres[q.tema]} - Pregunta ${q.numero}</strong><br>
+                        <small><strong>Tu respuesta:</strong> ${userAnswerIndex !== undefined ? q.opciones[userAnswerIndex].texto : 'No respondida'}</small><br>
+                        <small><strong>Respuesta correcta:</strong> ${q.opciones[correctAnswerIndex].texto}</small>
+                    </div>
+                `;
+            });
+
+            resultsDetail += '</div>';
+
+            const percentage = Math.round((correctCount / filteredQuestions.length) * 100);
+            let message = '';
+            if (percentage === 100) {
+                message = '🎉 ¡Excelente! ¡Obtuviste una puntuación perfecta! Eres un experto en POO.';
+            } else if (percentage >= 85) {
+                message = '🌟 ¡Muy bien! Demostraste un excelente conocimiento en POO.';
+            } else if (percentage >= 70) {
+                message = '👍 Bien, pero hay áreas para mejorar. Repasa los temas débiles.';
+            } else if (percentage >= 50) {
+                message = '📖 Necesitas estudiar más estos temas. Intenta de nuevo.';
+            } else {
+                message = '💪 Te recomendamos repasar completamente los temas antes de intentar nuevamente.';
+            }
+
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('resultsScreen').classList.add('show');
+            document.getElementById('scoreDisplay').textContent = `${correctCount} de ${filteredQuestions.length}`;
+            document.getElementById('scorePercentage').textContent = `${percentage}%`;
+            document.getElementById('resultMessage').textContent = message;
+            document.getElementById('detailedResults').innerHTML = resultsDetail;
+        }
+
+        // Reiniciar cuestionario
+        function resetQuiz() {
+            document.getElementById('startScreen').classList.remove('hidden');
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('resultsScreen').classList.remove('show');
+            selectedThemes = new Set(['1', '2', '3', '4', '5']);
+            answerChecked = false;
+            answerCorrect = false;
+            
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.classList.add('active');
+            });
+        }
+    </script>
+</body>
+</html>
